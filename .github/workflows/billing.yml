@@ -1,0 +1,32 @@
+# 💳 Stripe → licence keys, every 15 minutes
+# Every 15 minutes: new Stripe payments → licence keys by email; renewals → fresh keys; problems → email to you.
+name: conforme-billing
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: { group: billing, cancel-in-progress: false }
+jobs:
+  billing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node monitor/billing.js
+        env:
+          STRIPE_API_KEY: ${{ secrets.STRIPE_RESTRICTED_KEY }}
+          CONFORME_PRIVATE_KEY: ${{ secrets.CONFORME_PRIVATE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MONITOR_FROM: ${{ vars.MONITOR_FROM }}
+          OWNER_EMAIL: ${{ vars.OWNER_EMAIL }}
+          PORTAL_URL: ${{ vars.PORTAL_URL }}
+      - name: Remember which events were handled
+        run: |
+          git config user.name "Joseph Lenz"
+          git config user.email "82724310+zito7@users.noreply.github.com"
+          git add monitor/state
+          git diff --cached --quiet || git commit -m "Facturation : $(date +%F\ %H:%M)"
+          git push

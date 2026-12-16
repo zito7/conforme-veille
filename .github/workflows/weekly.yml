@@ -1,0 +1,26 @@
+# 📬 Weekly compliance check for every client in monitor/clients.json
+name: conforme-weekly
+on:
+  schedule:
+    - cron: "17 11 * * 1"   # Mondays, 6:17 a.m. in Montréal (11:17 UTC)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node monitor/monitor.js
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MONITOR_FROM: ${{ vars.MONITOR_FROM }}
+      - name: Keep this week's results for next week's comparison
+        run: |
+          git config user.name "Joseph Lenz"
+          git config user.email "82724310+zito7@users.noreply.github.com"
+          git add monitor/state
+          git diff --cached --quiet || git commit -m "Vérification du $(date +%F)"
+          git push
