@@ -15,7 +15,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: node monitor/billing.js
+      - name: Run (skipped until the secrets are added)
+        run: |
+          if [ -z "$STRIPE_API_KEY" ] || [ -z "$CONFORME_PRIVATE_KEY" ] || [ -z "$RESEND_API_KEY" ]; then echo "Pas encore configuré : ajoute les secrets."; exit 0; fi
+          node monitor/billing.js
         env:
           STRIPE_API_KEY: ${{ secrets.STRIPE_RESTRICTED_KEY }}
           CONFORME_PRIVATE_KEY: ${{ secrets.CONFORME_PRIVATE_KEY }}
