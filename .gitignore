@@ -1,2 +1,6 @@
 monitor/out/
 node_modules/
+api/.dev.vars
+api/.wrangler/
+*.jwk
+keys/

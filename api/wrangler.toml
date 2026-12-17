@@ -1,0 +1,20 @@
+# ⚜️ Conforme API — Cloudflare Worker
+name = "conforme-api"
+main = "src/index.mjs"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+# Daily quotas (free trial per IP, paid plans per licence)
+[[kv_namespaces]]
+binding = "QUOTA"
+id = "REPLACE_WITH_KV_ID"   # npx wrangler kv namespace create QUOTA
+
+[vars]
+# Public half of the licence key pair (same as src/config.js on the site)
+LICENCE_PUBLIC_KEY = "REPLACE_AT_DEPLOY"
+
+# Secrets (never in this file): npx wrangler secret put <NAME>
+#   HMAC_SECRET          random string, seals crawl states and results
+#   REPORT_PRIVATE_KEY   signs certified reports (keys/report-private.jwk)
+#   STRIPE_KEY           Stripe restricted key, read Subscriptions (optional)

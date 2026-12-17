@@ -70,7 +70,7 @@ async function handleEvent(ev, state, deps) {
   const o = ev.data.object;
   const saveAndSend = async (sub, company, email, renewal) => {
     const rec = { subscription: sub.id, customer: typeof sub.customer === "string" ? sub.customer : sub.customer.id, plan: planOf(sub), company: company || "Votre entreprise", email, expires: expiry(sub), status: sub.status };
-    const key = await issue({ c: rec.company, p: rec.plan, e: rec.expires, i: day(ev.created), m: rec.email });
+    const key = await issue({ c: rec.company, p: rec.plan, e: rec.expires, i: day(ev.created), m: rec.email, s: sub.id }); // s: the server checks this subscription is still paid
     state.licences[sub.id] = rec;
     out.push({ to: rec.email, ...licenceEmail(rec, key, renewal), kind: renewal ? "renewal" : "licence" });
   };

@@ -1,5 +1,8 @@
 {
   "name": "conforme-veille",
   "private": true,
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "node --test test/*.js api/test/*.mjs"
+  }
 }

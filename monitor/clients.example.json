@@ -1,0 +1,10 @@
+[
+  {
+    "name": "Boutique Exemple",
+    "site": "https://boutique-exemple.ca/",
+    "maxPages": 100,
+    "catalogCsv": "",
+    "marks": ["Northside"],
+    "emails": ["proprietaire@boutique-exemple.ca"]
+  }
+]
