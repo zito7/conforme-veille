@@ -9,7 +9,7 @@ const DIR = __dirname;
 const CLIENTS = process.env.CONFORME_CLIENTS || path.join(DIR, "clients.json");
 const STATE = path.join(DIR, "state"), OUT = path.join(DIR, "out");
 const UA = "ConformeBot/1.0 (+https://zito7.github.io/conforme/)";
-const LVL = { pass: ["Conforme en apparence", "#0b8a4a"], warn: ["À corriger", "#c77700"], fail: ["Non conforme", "#d7192d"], unknown: ["Aucune page lue", "#5b6478"] };
+const LVL = { pass: ["Conforme en apparence", "#08703c"], warn: ["À corriger", "#9a5b00"], fail: ["Non conforme", "#d7192d"], unknown: ["Aucune page lue", "#5b6478"] };
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const slug = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
