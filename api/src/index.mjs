@@ -98,7 +98,7 @@ async function classify(req, env, who) {
 // 🛒 up to 50 products per call; the browser only parses the CSV
 async function catalog(req, env, who) {
   const b = await body(req);
-  const items = (Array.isArray(b.items) ? b.items : []).slice(0, CHUNK).map((i) => ({ row: +i.row || 0, name: String(i.name || "").slice(0, 200), text: String(i.text || "").slice(0, 20000) }));
+  const items = (Array.isArray(b.items) ? b.items : []).slice(0, CHUNK).filter((i) => i && typeof i === "object").map((i) => ({ row: Number.isFinite(+i.row) ? Math.trunc(+i.row) : 0, name: typeof i.name === "string" ? i.name.slice(0, 200) : "", text: typeof i.text === "string" ? i.text.slice(0, 20000) : "" }));
   if (items.reduce((n, i) => n + i.text.length, 0) > CHUNK_CHARS) return fail(req, 400, "chunk");
   const q = await spend(env, who, "catalog", items.length, true);
   if (!q.ok) return fail(req, 429, "quota", q);
@@ -120,7 +120,7 @@ async function siteCrawl(req, env, who) {
   let st;
   if (b.state) { st = await unseal(env, b.state); if (!st) return fail(req, 400, "state"); if (st.who !== who.id) return fail(req, 403, "state"); }
   else {
-    let u; try { u = new URL(String(b.url || "")); } catch { return fail(req, 400, "url"); }
+    let u; try { if (typeof b.url !== "string" || b.url.length > 2000) throw 0; u = new URL(b.url); } catch { return fail(req, 400, "url"); }
     if (!/^https?:$/.test(u.protocol) || (!env.DEV_ALLOW_LOCAL && /^(localhost|127\.|10\.|192\.168\.|169\.254\.|\[)/.test(u.hostname) || u.hostname.endsWith(".internal"))) return fail(req, 400, "url");
     let rules = [];
     try { const r = await fetchFn(u.origin + "/robots.txt"); if (r.ok) rules = robotsList(r.text); } catch {}
@@ -165,7 +165,7 @@ async function fetchPage(url) {
 async function certify(req, env, who) {
   if (!PLANS[who.plan].certify) return fail(req, 402, "plan");
   const b = await body(req);
-  const type = b.type;
+  const type = typeof b.type === "string" ? b.type : "";
   let level, summary, hashInput;
   if (type === "catalog") {
     const parts = Array.isArray(b.parts) ? b.parts.slice(0, 2000) : [];

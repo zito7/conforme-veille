@@ -130,3 +130,15 @@ test("the trial serves what is left of today's quota, then stops", async () => {
   assert.equal(r.status, 200); assert.equal(r.body.results.length, 42); assert.equal(r.body.quota.partial, true);
   assert.equal((await call(env, "/v1/catalog", { items: items(1) })).status, 429);
 });
+
+test("unchecked input: wrong types, nulls and huge values never crash or slip through", async () => {
+  const env = envBase();
+  const a = await call(env, "/v1/classify", { words: [1, {}, null, "Thé", ["x"]], marks: [{ x: 1 }, 5, "Zen"] });
+  assert.equal(a.status, 200); assert.deepEqual(a.body.langs, ["fr"]);
+  const b = await call(env, "/v1/catalog", { items: [{ row: "x", name: { a: 1 }, text: ["Organic tea"] }, null, 5].filter(Boolean).concat([{ text: "Thé vert" }]) });
+  assert.equal(b.status, 200); assert.ok(b.body.results.every((r) => typeof r.name === "string" && Number.isFinite(r.row)));
+  for (const url of [["https://a.test"], { href: "x" }, 42, "", "ftp://a.test"]) assert.equal((await call(env, "/v1/site", { url })).body.error, "url");
+  assert.equal((await call(env, "/v1/certify", { type: { x: 1 } }, { key: pme })).body.error, "type");
+  const raw = await worker.fetch(new Request("https://api.test/v1/classify", { method: "POST", headers: { origin: "https://zito7.github.io" }, body: "{not json" }), env);
+  assert.equal(raw.status, 400);
+});
